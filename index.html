@@ -1,24 +1,324 @@
 
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123d32"><title>Quản lý Đội Xe & Lái Máy</title>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d32">
+<title>Quản lý Đội Xe & Lái Máy</title>
 <style>
-:root{--g:#123d32;--g2:#17654d;--lime:#c8e86b;--bg:#f3f6f4;--white:#fff;--ink:#17231e;--muted:#64746c;--line:#e2e9e5;--red:#c43c3c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px}.top{background:var(--g);color:white;padding:22px 18px 18px}.top h1{font-size:22px;margin:0}.top p{margin:6px 0 0;color:#c8d9d1;font-size:13px}.wrap{max-width:1000px;margin:auto;padding:16px}.nav{display:flex;gap:8px;overflow:auto;padding:0 0 12px}.nav button{white-space:nowrap;background:white;color:var(--g);border:1px solid var(--line)}.nav button.active{background:var(--g);color:white}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px #102f2710}.metric{font-size:28px;font-weight:750;margin:6px 0}.muted{color:var(--muted)}.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}.headrow h2{font-size:19px;margin:0}.primary{background:var(--g2);color:white}.secondary{background:#edf3f0;color:var(--g)}.danger{background:#fff0f0;color:var(--red)}.search{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;margin-bottom:10px}.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f7faf8;color:var(--muted)}td.actions{white-space:nowrap}td.actions button{padding:7px 9px;margin-right:4px}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#eaf4ee;color:#17654d;font-size:12px}.pill.off{background:#fff0f0;color:#b33636}.empty{text-align:center;padding:28px;color:var(--muted)}.modalback{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:15px;z-index:20}.modalback.show{display:flex}.modal{background:white;border-radius:20px;width:min(560px,100%);max-height:90dvh;overflow:auto;padding:20px}.modal h2{margin:0 0 15px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field.full{grid-column:1/-1}.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:white}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{font-size:12px;color:var(--muted);padding:10px 0}.hide{display:none!important}@media(min-width:700px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:500px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.headrow{align-items:flex-start}.headrow button{padding:10px;font-size:14px}}
-</style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<section id="loginScreen" style="min-height:100dvh;background:linear-gradient(145deg,#123d32,#17654d);display:flex;align-items:center;justify-content:center;padding:20px"><div style="background:white;border-radius:24px;padding:24px;width:min(500px,100%)"><div style="font-size:48px">🚛</div><h1 style="color:#17231e">Quản lý Đội Xe & Lái Máy</h1><p class="muted">Đăng nhập để đồng bộ dữ liệu online</p><label style="display:block;margin:14px 0 6px;font-weight:600">Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="Nhập email" style="width:100%;padding:13px;border:1px solid #e2e9e5;border-radius:12px"><label style="display:block;margin:14px 0 6px;font-weight:600">Mật khẩu</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" style="width:100%;padding:13px;border:1px solid #e2e9e5;border-radius:12px"><button id="loginBtn" class="primary" style="width:100%;margin-top:18px;padding:14px">Đăng nhập</button><p id="loginMsg" class="muted" style="margin-top:14px"></p><p class="notice">Tài khoản được tạo bởi quản trị viên. Không có chức năng tự đăng ký.</p></div></section><div id="appShell" class="hide"><header class="top"><h1>🚛 Quản lý Đội Xe & Lái Máy</h1><p>Hệ thống quản lý vận hành công trường · Đồng bộ online <span id="cloudStatus"></span></p><button id="logoutBtn" class="secondary" style="margin-top:10px">Đăng xuất</button></header>
-<div class="wrap"><nav class="nav" id="nav"><button class="active" data-view="home">🏠 Tổng quan</button><button data-view="people">👷 Nhân viên</button><button data-view="vehicles">🚜 Xe & Máy</button><button data-view="assign">📋 Phân công</button></nav><main id="main"></main><div class="notice">Dữ liệu được lưu online và đồng bộ cho các tài khoản đăng nhập.</div></div></div>
-<div class="modalback" id="backdrop"><section class="modal" id="modal" role="dialog" aria-modal="true"><h2 id="modalTitle"></h2><form id="form"><div id="fields" class="fields"></div><div class="modalfoot"><button type="button" class="secondary" id="cancel">Hủy</button><button class="primary" type="submit">Lưu</button></div></form></section></div>
+:root{--green:#123d32;--green2:#17654d;--lime:#c8e86b;--bg:#f4f7f5;--card:#fff;--ink:#17231e;--muted:#64746c;--line:#e3eae6;--amber:#f2b544}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0}
+.login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#102f27,#1b6049)}
+.loginbox{width:min(440px,100%);background:white;border-radius:24px;padding:28px;box-shadow:0 20px 50px #0003}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--green);color:var(--lime);display:grid;place-items:center;font-size:30px}
+.login h1{margin:18px 0 6px;font-size:24px}
+.sub{color:var(--muted);font-size:14px}
+.field{margin-top:16px}
+.field label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+.field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px}
+.primary{background:var(--green2);color:white;border-radius:12px;padding:13px 16px;font-weight:700}
+.login .primary{width:100%;margin-top:20px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:16px}
+.app{display:none;min-height:100dvh}
+.sidebar{width:255px;background:var(--green);color:white;position:fixed;inset:0 auto 0 0;padding:22px 16px;display:flex;flex-direction:column;z-index:4}
+.brand{display:flex;gap:12px;align-items:center;padding:5px 8px 24px}
+.brandicon{width:45px;height:45px;background:#244e41;border-radius:13px;display:grid;place-items:center;color:var(--lime);font-size:23px}
+.brand strong{display:block;font-size:16px}
+.brand small{color:#b7d1c4}
+.nav{display:grid;gap:6px}
+.nav button{color:#dcebe3;background:transparent;text-align:left;padding:12px 13px;border-radius:12px;font-weight:550}
+.nav button.active,.nav button:hover{background:#ffffff18;color:white}
+.nav button span{display:inline-block;width:27px}
+.sidebarfoot{margin-top:auto;padding:14px;color:#bdd1c7;font-size:12px}
+.main{margin-left:255px;padding:24px 28px 90px;max-width:1500px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:23px}
+.top h1{font-size:26px;margin:0}
+.top p{margin:5px 0 0;color:var(--muted)}
+.profile{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:15px;padding:9px 13px}
+.avatar{background:#d9eee3;color:var(--green);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:17px}
+.stat .label{font-size:13px;color:var(--muted)}
+.stat .num{font-size:28px;font-weight:800;margin-top:8px}
+.stat .foot{font-size:12px;color:var(--muted);margin-top:5px}
+.stat .emoji{float:right;font-size:22px}
+.section{margin-top:23px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sectionhead h2{font-size:18px;margin:0}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:18px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick button{background:#f5f8f6;border:1px solid var(--line);border-radius:14px;padding:16px 10px;text-align:left;color:var(--ink)}
+.quick button b{display:block;font-size:15px;margin-top:8px}
+.quick button small{color:var(--muted)}
+.quick .qicon{font-size:24px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-size:12px;font-weight:650}
+td .tag{padding:5px 9px;border-radius:99px;background:#e9f5ed;color:#21704b;font-size:12px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.view{display:none}
+.view.active{display:block}
+.notice{background:#fff8e9;border:1px solid #f2dfb5;color:#7a5615;padding:13px;border-radius:13px;font-size:13px;margin-top:16px}
+.mobilebar{display:none}
+.logout{background:#ffffff18;color:#fff;padding:10px;border-radius:10px;width:100%;text-align:left}
+.copyright{text-align:center;color:#34845d;font-size:12px;margin-top:20px}
+.beta{text-align:center;color:#a46a06;font-size:12px;margin-top:5px}
+@media(max-width:1050px){
+.cards{grid-template-columns:repeat(2,1fr)}
+.main{padding:20px;margin-left:255px}
+.quick{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+.sidebar{display:none}
+.main{margin:0;padding:17px 14px 100px}
+.top h1{font-size:21px}
+.profile{padding:7px}
+.profile .ptext{display:none}
+.cards{gap:10px}
+.stat{padding:14px}
+.stat .num{font-size:25px}
+.quick{gap:9px}
+.quick button{padding:13px}
+.panel{padding:14px}
+.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:5;justify-content:space-around}
+.mobilebar button{background:none;color:var(--muted);font-size:11px;display:grid;gap:4px;place-items:center;padding:5px}
+.mobilebar button.active{color:var(--green);font-weight:800}
+.mobilebar span{font-size:19px}
+.sectionhead h2{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="loginScreen">
+<div class="loginbox">
+<div class="logo">🚛</div>
+<h1>Quản lý Đội Xe & Lái Máy</h1>
+<div class="sub">Hệ thống quản lý vận hành công trường</div>
+<div class="field">
+<label>Tài khoản</label>
+<input id="username" placeholder="Nhập tài khoản" autocomplete="username">
+</div>
+<div class="field">
+<label>Mật khẩu</label>
+<input id="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+</div>
+<button class="primary" onclick="demoLogin()">Đăng nhập</button>
+<div class="hint">Bản dựng giao diện thử nghiệm. Đăng nhập và đồng bộ online sẽ được kết nối ở bước tiếp theo.</div>
+</div>
+</div>
+
+<div class="app" id="app">
+<aside class="sidebar">
+<div class="brand">
+<div class="brandicon">🚛</div>
+<div>
+<strong>ĐỘI XE & LÁI MÁY</strong>
+<small>Quản lý vận hành</small>
+</div>
+</div>
+
+<div class="nav" id="sideNav">
+<button class="active" data-view="overview"><span>🏠</span>Tổng quan</button>
+<button data-view="employees"><span>👷</span>Nhân viên</button>
+<button data-view="vehicles"><span>🚛</span>Danh sách xe</button>
+<button data-view="machines"><span>🚜</span>Danh sách máy</button>
+<button data-view="assign"><span>📋</span>Phân công</button>
+<button data-view="attendance"><span>📅</span>Chấm công</button>
+<button data-view="fuel"><span>⛽</span>Nhiên liệu</button>
+<button data-view="maintenance"><span>🔧</span>Bảo dưỡng</button>
+<button data-view="reports"><span>📊</span>Báo cáo</button>
+<button data-view="accounts"><span>🔐</span>Tài khoản</button>
+</div>
+
+<div class="sidebarfoot">
+© Nguyễn Thành Đức<br><br>
+<button class="logout" onclick="logout()">↪ Đăng xuất</button>
+</div>
+</aside>
+
+<main class="main">
+<div class="top">
+<div>
+<h1 id="pageTitle">🏠 Tổng quan</h1>
+<p id="dateLine">Quản lý đội xe, nhân sự và hoạt động</p>
+</div>
+<div class="profile">
+<div class="avatar">AD</div>
+<div class="ptext">
+<b>Quản trị viên</b><br>
+<small style="color:var(--muted)">Admin (bản thử nghiệm)</small>
+</div>
+</div>
+</div>
+
+<div class="view active" id="overview">
+<div class="cards">
+<div class="stat">
+<span class="emoji">👷</span>
+<div class="label">Tổng nhân viên</div>
+<div class="num">0</div>
+<div class="foot">Lái xe & lái máy</div>
+</div>
+<div class="stat">
+<span class="emoji">🚛</span>
+<div class="label">Tổng xe</div>
+<div class="num">0</div>
+<div class="foot">Xe vận tải</div>
+</div>
+<div class="stat">
+<span class="emoji">🚜</span>
+<div class="label">Tổng máy</div>
+<div class="num">0</div>
+<div class="foot">Máy công trình</div>
+</div>
+<div class="stat">
+<span class="emoji">🟢</span>
+<div class="label">Đang hoạt động</div>
+<div class="num">0</div>
+<div class="foot">Trong ca hôm nay</div>
+</div>
+</div>
+
+<div class="section">
+<div class="sectionhead"><h2>⚡ Truy cập nhanh</h2></div>
+<div class="panel quick">
+<button onclick="showView('employees')"><span class="qicon">👷</span><b>Nhân viên</b><small>Hồ sơ & giấy phép</small></button>
+<button onclick="showView('assign')"><span class="qicon">📋</span><b>Phân công</b><small>Giao xe, máy, ca</small></button>
+<button onclick="showView('attendance')"><span class="qicon">📅</span><b>Chấm công</b><small>Ngày công</small></button>
+<button onclick="showView('maintenance')"><span class="qicon">🔧</span><b>Bảo dưỡng</b><small>Nhắc lịch sửa chữa</small></button>
+</div>
+</div>
+
+<div class="section">
+<div class="sectionhead"><h2>📌 Hoạt động gần đây</h2></div>
+<div class="panel empty">Chưa có dữ liệu. Các hoạt động sẽ hiển thị tại đây khi bắt đầu sử dụng.</div>
+</div>
+
+<div class="notice">⚠ <b>Bản thử nghiệm:</b> Đây là khung giao diện ban đầu. Tài khoản, dữ liệu online, phân quyền và sao lưu chưa được kích hoạt.</div>
+</div>
+
+<div class="view" id="employees">
+<div class="sectionhead">
+<h2>👷 Danh sách nhân viên</h2>
+<button class="primary" onclick="placeholder('Thêm nhân viên')">＋ Thêm nhân viên</button>
+</div>
+<div class="panel">
+<div class="empty">Danh sách hồ sơ nhân viên sẽ được xây dựng ở bước tiếp theo.</div>
+</div>
+</div>
+
+<div class="view" id="vehicles">
+<div class="sectionhead">
+<h2>🚛 Danh sách xe</h2>
+<button class="primary" onclick="placeholder('Thêm xe')">＋ Thêm xe</button>
+</div>
+<div class="panel empty">Quản lý xe ben, xe tải, xe bồn và các loại xe khác.</div>
+</div>
+
+<div class="view" id="machines">
+<div class="sectionhead">
+<h2>🚜 Danh sách máy</h2>
+<button class="primary" onclick="placeholder('Thêm máy')">＋ Thêm máy</button>
+</div>
+<div class="panel empty">Quản lý xe lu, máy cuốc, máy thảm và thiết bị công trình.</div>
+</div>
+
+<div class="view" id="assign">
+<div class="sectionhead">
+<h2>📋 Phân công công việc</h2>
+<button class="primary" onclick="placeholder('Tạo phân công')">＋ Phân công</button>
+</div>
+<div class="panel empty">Lập lịch phân công nhân viên, xe/máy, ca làm và vị trí.</div>
+</div>
+
+<div class="view" id="attendance">
+<div class="sectionhead">
+<h2>📅 Chấm công</h2>
+<button class="primary" onclick="placeholder('Ghi nhận công')">＋ Ghi công</button>
+</div>
+<div class="panel empty">Theo dõi ngày công, nghỉ phép và tổng hợp theo tháng.</div>
+</div>
+
+<div class="view" id="fuel">
+<div class="sectionhead">
+<h2>⛽ Theo dõi nhiên liệu</h2>
+<button class="primary" onclick="placeholder('Nhập nhiên liệu')">＋ Nhập liệu</button>
+</div>
+<div class="panel empty">Theo dõi cấp dầu, số lượng, xe/máy và người nhận.</div>
+</div>
+
+<div class="view" id="maintenance">
+<div class="sectionhead">
+<h2>🔧 Bảo dưỡng & sửa chữa</h2>
+<button class="primary" onclick="placeholder('Tạo phiếu bảo dưỡng')">＋ Phiếu mới</button>
+</div>
+<div class="panel empty">Theo dõi bảo dưỡng định kỳ, báo hỏng và sửa chữa.</div>
+</div>
+
+<div class="view" id="reports">
+<div class="sectionhead"><h2>📊 Báo cáo</h2></div>
+<div class="panel empty">Báo cáo nhân sự, hoạt động xe/máy, công và nhiên liệu.</div>
+</div>
+
+<div class="view" id="accounts">
+<div class="sectionhead">
+<h2>🔐 Tài khoản & phân quyền</h2>
+<button class="primary" onclick="placeholder('Tạo tài khoản')">＋ Tạo tài khoản</button>
+</div>
+<div class="panel empty">Admin, Quản lý và Giám sát — chức năng tài khoản sẽ kết nối máy chủ ở bước tiếp theo.</div>
+</div>
+
+<div class="copyright">© Ứng dụng đang được phát triển bởi Nguyễn Thành Đức</div>
+<div class="beta">⚠ Bản Thử Nghiệm</div>
+</main>
+
+<nav class="mobilebar" id="mobileNav">
+<button class="active" data-view="overview"><span>🏠</span>Tổng quan</button>
+<button data-view="employees"><span>👷</span>Nhân viên</button>
+<button data-view="assign"><span>📋</span>Phân công</button>
+<button data-view="vehicles"><span>🚛</span>Xe</button>
+<button data-view="reports"><span>📊</span>Báo cáo</button>
+</nav>
+</div>
+
 <script>
-const KEY='fleetmanager_v1',SUPABASE_URL='https://ilinuoqcptzevcjovotx.supabase.co',SUPABASE_KEY='sb_publishable_U0HNIKKDSsGztNt75QOlww_GnRR4Z3i';const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let data=JSON.parse(localStorage.getItem(KEY)||'{"people":[],"vehicles":[],"assignments":[]}');let view='home',edit={type:null,id:null},cloudReady=false,syncTimer=null;const main=document.getElementById('main');function localSave(){localStorage.setItem(KEY,JSON.stringify(data))}function save(){localSave();render();if(cloudReady){clearTimeout(syncTimer);syncTimer=setTimeout(cloudSave,450)}}async function cloudSave(){if(!cloudReady)return;const {error}=await sb.from('app_state').upsert({id:1,state:data});if(error){setCloud('⚠ Lưu online lỗi');console.error(error)}else setCloud('☁ Đã đồng bộ')}function id(){return Date.now().toString()+Math.random().toString(16).slice(2,6)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function nav(v){view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>nav(b.dataset.view));function heading(title,button,action){return `<div class="headrow"><h2>${title}</h2>${button?`<button class="primary" onclick="${action}">${button}</button>`:''}</div>`}function setCloud(s){const el=document.getElementById('cloudStatus');if(el)el.textContent=' · '+s}async function cloudLoad(){const {data:row,error}=await sb.from('app_state').select('state').eq('id',1).maybeSingle();if(error)throw error;if(row&&row.state){data=row.state;localSave()}else{const {error:upErr}=await sb.from('app_state').upsert({id:1,state:data});if(upErr)throw upErr}localSave()}let realtimeChannel=null;async function enterApp(){document.getElementById('loginScreen').classList.add('hide');document.getElementById('appShell').classList.remove('hide');render();if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel('fleet-shared-state').on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_state',filter:'id=eq.1'},payload=>{if(cloudReady&&payload.new&&payload.new.state){data=payload.new.state;localSave();render();setCloud('☁ Đã nhận cập nhật')}}).subscribe()}async function login(){const email=document.getElementById('loginEmail').value.trim(),password=document.getElementById('loginPassword').value,msg=document.getElementById('loginMsg'),btn=document.getElementById('loginBtn');if(!email||!password){msg.textContent='Vui lòng nhập email và mật khẩu.';return}btn.disabled=true;msg.textContent='Đang đăng nhập...';try{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;cloudReady=true;await cloudLoad();setCloud('☁ Đã kết nối');await enterApp();}catch(e){cloudReady=false;msg.textContent='Đăng nhập hoặc tải dữ liệu thất bại: '+(e.message||e)}finally{btn.disabled=false}}async function logout(){cloudReady=false;await sb.auth.signOut();document.getElementById('appShell').classList.add('hide');document.getElementById('loginScreen').classList.remove('hide');document.getElementById('loginPassword').value=''}document.getElementById('loginBtn').onclick=login;document.getElementById('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});document.getElementById('logoutBtn').onclick=logout;sb.auth.getSession().then(async({data:{session}})=>{if(session){try{cloudReady=true;await cloudLoad();setCloud('☁ Đã kết nối');await enterApp()}catch(e){cloudReady=false;document.getElementById('loginMsg').textContent='Không tải được dữ liệu online: '+e.message;await sb.auth.signOut()}}});function render(){if(view==='home')home();if(view==='people')people();if(view==='vehicles')vehicles();if(view==='assign')assign()}
-function home(){let active=data.people.filter(x=>x.status!=='Nghỉ').length,ready=data.vehicles.filter(x=>x.status!=='Hỏng').length;main.innerHTML=`<div class="cards"><div class="card"><div class="muted">👷 Nhân sự</div><div class="metric">${data.people.length}</div><div class="muted">${active} đang làm việc</div></div><div class="card"><div class="muted">🚛 Xe & máy</div><div class="metric">${data.vehicles.length}</div><div class="muted">${ready} thiết bị hoạt động</div></div><div class="card"><div class="muted">📋 Phân công</div><div class="metric">${data.assignments.length}</div><div class="muted">Tổng phân công đã ghi</div></div><div class="card"><div class="muted">🗓️ Ngày hôm nay</div><div class="metric">${new Date().toLocaleDateString('vi-VN')}</div><div class="muted">Ngày trên thiết bị</div></div></div><div class="card" style="margin-top:14px">${heading('Phân công gần đây','','')} ${data.assignments.length?`<div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Nhân viên</th><th>Xe/máy</th><th>Ca</th><th>Công việc</th></tr></thead><tbody>${data.assignments.slice(-5).reverse().map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(personName(a.person))}</td><td>${esc(vehicleName(a.vehicle))}</td><td>${esc(a.shift)}</td><td>${esc(a.task||'')}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Chưa có phân công. Hãy thêm nhân viên, thiết bị và tạo phân công.</div>`}</div>`}
-function personName(id){return data.people.find(x=>x.id===id)?.name||'Đã xóa nhân viên'}function vehicleName(id){return data.vehicles.find(x=>x.id===id)?.name||'Đã xóa thiết bị'}
-function people(){main.innerHTML=heading('Danh sách nhân viên','＋ Thêm nhân viên','openModal(\'person\')')+`<input class="search" placeholder="Tìm tên, đội, số điện thoại..." oninput="filterTable(this.value,'peopleTable')"><div class="tablewrap"><table id="peopleTable"><thead><tr><th>Họ tên</th><th>Đội</th><th>Điện thoại</th><th>Chức danh</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.people.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.team||'')}</td><td>${esc(p.phone||'')}</td><td>${esc(p.role||'')}</td><td><span class="pill ${p.status==='Nghỉ'?'off':''}">${esc(p.status||'Đang làm')}</span></td><td class="actions"><button class="secondary" onclick="openModal('person','${p.id}')">Sửa</button><button class="danger" onclick="del('people','${p.id}')">Xóa</button></td></tr>`).join('')}</tbody></table>${data.people.length?'':'<div class="empty">Chưa có nhân viên. Nhấn Thêm nhân viên.</div>'}</div>`}
-function vehicles(){main.innerHTML=heading('Danh sách xe & máy','＋ Thêm thiết bị','openModal(\'vehicle\')')+`<input class="search" placeholder="Tìm tên, mã, loại thiết bị..." oninput="filterTable(this.value,'vehicleTable')"><div class="tablewrap"><table id="vehicleTable"><thead><tr><th>Tên/mã thiết bị</th><th>Loại</th><th>Biển số/mã</th><th>Người phụ trách</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.vehicles.map(v=>`<tr><td>${esc(v.name)}</td><td>${esc(v.type||'')}</td><td>${esc(v.code||'')}</td><td>${esc(v.driver||'Chưa phân')}</td><td><span class="pill ${v.status==='Hỏng'?'off':''}">${esc(v.status||'Hoạt động')}</span></td><td class="actions"><button class="secondary" onclick="openModal('vehicle','${v.id}')">Sửa</button><button class="danger" onclick="del('vehicles','${v.id}')">Xóa</button></td></tr>`).join('')}</tbody></table>${data.vehicles.length?'':'<div class="empty">Chưa có thiết bị. Nhấn Thêm thiết bị.</div>'}</div>`}
-function assign(){main.innerHTML=heading('Phân công công việc','＋ Tạo phân công','openModal(\'assignment\')')+`<input class="search" placeholder="Tìm nhân viên, thiết bị, công việc..." oninput="filterTable(this.value,'assignTable')"><div class="tablewrap"><table id="assignTable"><thead><tr><th>Ngày</th><th>Nhân viên</th><th>Xe/máy</th><th>Ca</th><th>Khu vực</th><th>Công việc</th><th>Thao tác</th></tr></thead><tbody>${data.assignments.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(personName(a.person))}</td><td>${esc(vehicleName(a.vehicle))}</td><td>${esc(a.shift)}</td><td>${esc(a.area||'')}</td><td>${esc(a.task||'')}</td><td class="actions"><button class="secondary" onclick="openModal('assignment','${a.id}')">Sửa</button><button class="danger" onclick="del('assignments','${a.id}')">Xóa</button></td></tr>`).join('')}</tbody></table>${data.assignments.length?'':'<div class="empty">Chưa có phân công.</div>'}</div>`}
-function filterTable(q,table){q=q.toLowerCase();document.querySelectorAll('#'+table+' tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')}
-function del(type,id){if(confirm('Bạn có chắc muốn xóa mục này?')){data[type]=data[type].filter(x=>x.id!==id);save()}}
-function field(label,name,value='',type='text',full=false,options=null){let html=options?`<select name="${name}">${options.map(o=>`<option ${o===value?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${type==='date'?'':''}>`;return `<div class="field ${full?'full':''}"><label>${label}</label>${html}</div>`}
-function openModal(type,recordId=null){edit={type,id:recordId};let obj=recordId?data[type==='person'?'people':type==='vehicle'?'vehicles':'assignments'].find(x=>x.id===recordId)||{}:{};let f='',title='';if(type==='person'){title=recordId?'Sửa nhân viên':'Thêm nhân viên';f=field('Họ tên *','name',obj.name||'', 'text',true)+field('Đội/nhóm','team',obj.team)+field('Số điện thoại','phone',obj.phone,'tel')+field('Chức danh','role',obj.role)+field('Trạng thái','status',obj.status||'Đang làm','text',false,['Đang làm','Nghỉ']);}else if(type==='vehicle'){title=recordId?'Sửa thiết bị':'Thêm xe/máy';f=field('Tên thiết bị *','name',obj.name||'', 'text',true)+field('Loại thiết bị','type',obj.type||'','text',false,['Xe ben','Xe lu','Xe cuốc','Xe thảm','Xe bồn','Xe rùa','Máy khác','Xe khác'])+field('Biển số/mã thiết bị','code',obj.code)+field('Người phụ trách','driver',obj.driver)+field('Trạng thái','status',obj.status||'Hoạt động','text',false,['Hoạt động','Hỏng','Bảo dưỡng','Ngừng hoạt động']);}else{title=recordId?'Sửa phân công':'Tạo phân công';f=field('Ngày *','date',obj.date||new Date().toISOString().slice(0,10),'date')+`<div class="field"><label>Nhân viên *</label><select name="person">${data.people.map(p=>`<option value="${p.id}" ${obj.person===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`+`<div class="field"><label>Xe/máy *</label><select name="vehicle">${data.vehicles.map(v=>`<option value="${v.id}" ${obj.vehicle===v.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>`+field('Ca','shift',obj.shift||'Ca ngày','text',false,['Ca ngày','Ca đêm','Ca sáng','Ca chiều','Ca 1','Ca 2','Ca 3'])+field('Khu vực','area',obj.area)+field('Công việc','task',obj.task,'text',true)+field('Ghi chú','note',obj.note,'text',true);if(!data.people.length||!data.vehicles.length){alert('Vui lòng thêm nhân viên và xe/máy trước khi tạo phân công.');return}}
-document.getElementById('modalTitle').textContent=title;document.getElementById('fields').innerHTML=f;document.getElementById('backdrop').classList.add('show')}
-function closeModal(){document.getElementById('backdrop').classList.remove('show');edit={type:null,id:null}}document.getElementById('cancel').onclick=closeModal;document.getElementById('backdrop').onclick=e=>{if(e.target.id==='backdrop')closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});document.getElementById('form').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target),o=Object.fromEntries(fd.entries()),type=edit.type,arr=type==='person'?'people':type==='vehicle'?'vehicles':'assignments';if(type==='assignment'){if(!o.person||!o.vehicle){alert('Chọn nhân viên và thiết bị.');return}}if(!o.name&&type!=='assignment'){alert('Vui lòng nhập tên.');return}if(edit.id){let ix=data[arr].findIndex(x=>x.id===edit.id);data[arr][ix]={...data[arr][ix],...o}}else data[arr].push({...o,id:id()});closeModal();save()};render();
-</script></body></html>
+function demoLogin(){
+document.getElementById('loginScreen').style.display='none';
+document.getElementById('app').style.display='block';
+}
+function logout(){
+document.getElementById('app').style.display='none';
+document.getElementById('loginScreen').style.display='flex';
+}
+function placeholder(name){
+alert(name+' sẽ được triển khai ở bước tiếp theo.');
+}
+const titles={
+overview:'🏠 Tổng quan',
+employees:'👷 Nhân viên',
+vehicles:'🚛 Danh sách xe',
+machines:'🚜 Danh sách máy',
+assign:'📋 Phân công',
+attendance:'📅 Chấm công',
+fuel:'⛽ Nhiên liệu',
+maintenance:'🔧 Bảo dưỡng',
+reports:'📊 Báo cáo',
+accounts:'🔐 Tài khoản'
+};
+function showView(id){
+document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById('pageTitle').textContent=titles[id]||id;
+document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.getElementById('dateLine').textContent='Quản lý đội xe, nhân sự và hoạt động';
+</script>
+</body>
+</html>
