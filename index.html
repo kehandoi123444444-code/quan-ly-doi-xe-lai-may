@@ -2,247 +2,365 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quản lý Đội Xe & Lái Máy</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#1f2937}
-header{background:#173b32;color:white;padding:18px}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#222}
+header{background:#173b32;color:white;padding:16px}
 header h2{margin:0}
-main{max-width:900px;margin:auto;padding:16px}
-.box{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
-input,select,button{padding:12px;border:1px solid #ddd;border-radius:8px;font-size:16px;width:100%;margin:6px 0}
-button{background:#176b50;color:white;border:0;font-weight:bold}
-button.secondary{background:#64748b}
-button.danger{background:#b91c1c}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item{padding:12px;border-bottom:1px solid #eee}
-small{color:#64748b}
-.hidden{display:none}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
+header small{opacity:.8}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:white;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+input,select,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #ddd;width:100%;margin:5px 0}
+button{background:#176b50;color:white;border:none;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8ecea;color:#222}
+button.danger{background:#b83232}
+button.small{width:auto;padding:8px 12px}
+.nav{display:flex;overflow:auto;gap:6px;margin-bottom:12px}
+.nav button{min-width:max-content;width:auto;padding:10px}
+.nav button.active{background:#173b32}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;border-bottom:1px solid #eee;padding:10px 6px}
+.tablewrap{overflow-x:auto}
+.stat{font-size:26px;font-weight:bold;color:#176b50}
+.muted{color:#777;font-size:13px}
+#login{max-width:420px;margin:8vh auto;padding:20px}
+#login h1{color:#173b32}
+#modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:12px;z-index:10}
+#modalbox{background:white;border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+#status{font-size:13px;padding:8px}
+footer{text-align:center;color:#777;padding:15px;font-size:12px}
 </style>
 </head>
 <body>
 
 <header>
 <h2>🚛 Quản lý Đội Xe & Lái Máy</h2>
-<small style="color:white">Hệ thống quản lý vận hành</small>
+<small>Quản lý nhân sự · xe · máy · vận hành</small>
 </header>
 
-<main>
-<div id="login" class="box">
-<h3>Đăng nhập</h3>
+<div id="status">🔄 Đang khởi tạo...</div>
+
+<div id="login" class="card hidden">
+<h1>Đăng nhập</h1>
+<p>Quản lý Đội Xe & Lái Máy</p>
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Mật khẩu">
 <button onclick="login()">Đăng nhập</button>
-<div id="loginMsg"></div>
+<button class="secondary" onclick="signup()">Tạo tài khoản mới</button>
+<p class="muted">Tài khoản được xác thực bằng Supabase.</p>
 </div>
 
 <div id="app" class="hidden">
-<div class="box">
-<div id="userInfo"></div>
+<main>
+<div class="card row">
+<div>
+<strong id="userEmail"></strong>
+<div class="muted" id="userRole"></div>
+</div>
+<div style="flex:0 0 110px">
 <button class="secondary" onclick="logout()">Đăng xuất</button>
 </div>
-
-<div class="box">
-<h3>📊 Tổng quan</h3>
-<div class="grid">
-<div><b id="total">0</b><br><small>Nhân viên</small></div>
-<div><b id="active">0</b><br><small>Đang hoạt động</small></div>
-</div>
 </div>
 
-<div class="box">
-<h3>👷 Quản lý nhân viên</h3>
-<input id="search" placeholder="Tìm nhân viên..." oninput="render()">
-<button onclick="showForm()">+ Thêm nhân viên</button>
-
-<div id="form" class="hidden">
-<hr>
-<input id="code" placeholder="Mã nhân viên">
-<input id="name" placeholder="Họ và tên">
-<input id="phone" placeholder="Số điện thoại">
-<input id="team" placeholder="Đội / Bộ phận">
-<select id="job">
-<option value="Tài xế">Tài xế</option>
-<option value="Lái máy">Lái máy</option>
-<option value="Nhân viên">Nhân viên</option>
-</select>
-<input id="license" placeholder="Hạng bằng lái">
-<input id="expiry" type="date">
-<select id="status">
-<option value="Đang làm">Đang làm</option>
-<option value="Nghỉ">Nghỉ</option>
-</select>
-<button onclick="saveEmployee()">Lưu nhân viên</button>
-<button class="secondary" onclick="hideForm()">Hủy</button>
-</div>
-<div id="list"></div>
-</div>
-
-<div class="box">
-<h3>☁️ Đồng bộ dữ liệu</h3>
-<div id="sync">Đang kiểm tra...</div>
-<button class="secondary" onclick="sync()">Đồng bộ lại</button>
-</div>
-</div>
+<div class="nav" id="nav"></div>
+<div id="content"></div>
 </main>
+</div>
+
+<div id="modal" class="hidden" onclick="if(event.target===this)closeModal()">
+<div id="modalbox"></div>
+</div>
+
+<footer>© Ứng dụng đang được phát triển · Bản thử nghiệm</footer>
 
 <script>
-const SB_URL="https://bkbisbgbofzlmocjfpte.supabase.co";
-const SB_KEY="sb_publishable_mC9DR1M3euv2ACowRb-FrA_FPPFIx3l";
-const db=window.supabase.createClient(SB_URL,SB_KEY);
+const SUPABASE_URL="https://ilinuoqcptzevcjovotx.supabase.co";
+const SUPABASE_KEY="sb_publishable_U0HNIKKDSsGztNt75QOlww_GnRR4Z3i";
+const ADMIN_EMAIL="kehandoi1234444444@gmail.com";
 
-let employees=[];
-let editing=null;
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const STORE_KEY="fleetmanager_online_backup_v1";
+
 let currentUser=null;
+let appData={employees:[],vehicles:[],machines:[],assignments:[],attendance:[],fuel:[],maintenance:[]};
+let activeSection="home";
+let saving=false;
+let realtime=null;
 
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- document.getElementById("loginMsg").textContent="Đang đăng nhập...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){
-  document.getElementById("loginMsg").textContent=error.message;
-  return;
- }
- await start(data.user);
+const sections=[
+["home","🏠 Tổng quan"],
+["employees","👷 Nhân viên"],
+["vehicles","🚛 Xe"],
+["machines","🏗️ Máy"],
+["assignments","📋 Phân công"],
+["attendance","📅 Chấm công"],
+["fuel","⛽ Nhiên liệu"],
+["maintenance","🔧 Bảo trì"],
+["reports","📊 Báo cáo"]
+];
+
+function setStatus(s){document.getElementById("status").textContent=s}
+function backupLocal(){localStorage.setItem(STORE_KEY,JSON.stringify(appData))}
+function restoreLocal(){
+ try{let d=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");if(d&&typeof d==="object")appData={...appData,...d}}
+ catch(e){}
 }
 
-async function start(user){
- currentUser=user;
- document.getElementById("login").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("userInfo").innerHTML=
-  "👤 "+user.email+"<br><small>Đã đăng nhập</small>";
- await sync();
+async function login(){
+ const e=document.getElementById("email").value.trim();
+ const p=document.getElementById("password").value;
+ if(!e||!p)return alert("Nhập email và mật khẩu");
+ setStatus("🔄 Đang đăng nhập...");
+ const {data,error}=await sb.auth.signInWithPassword({email:e,password:p});
+ if(error)return alert(error.message);
+ await startApp(data.user);
+}
+
+async function signup(){
+ const e=document.getElementById("email").value.trim();
+ const p=document.getElementById("password").value;
+ if(!e||!p)return alert("Nhập email và mật khẩu");
+ if(p.length<6)return alert("Mật khẩu tối thiểu 6 ký tự");
+ const {data,error}=await sb.auth.signUp({email:e,password:p});
+ if(error)return alert(error.message);
+ alert("Đã gửi đăng ký. Nếu Supabase yêu cầu xác nhận email, hãy kiểm tra hộp thư.");
+ if(data.user&&data.session)await startApp(data.user);
 }
 
 async function logout(){
- await db.auth.signOut();
- location.reload();
+ if(realtime){await sb.removeChannel(realtime);realtime=null}
+ await sb.auth.signOut();
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ setStatus("🔒 Đã đăng xuất");
 }
 
-async function sync(){
- document.getElementById("sync").textContent="Đang tải dữ liệu...";
- const {data,error}=await db.from("app_state").select("state").eq("id",1).maybeSingle();
- if(error){
-  document.getElementById("sync").textContent="Lỗi: "+error.message;
-  return;
- }
- employees=data?.state?.employees||[];
+async function startApp(user){
+ currentUser=user;
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("userEmail").textContent=user.email||"";
+ document.getElementById("userRole").textContent=user.email===ADMIN_EMAIL?"Quản trị viên":"Tài khoản người dùng";
+ restoreLocal();
+ renderNav();
  render();
- document.getElementById("sync").textContent="☁️ Đã tải dữ liệu online";
+ await loadCloud();
+ listenCloud();
 }
 
-async function cloudSave(){
- document.getElementById("sync").textContent="Đang lưu...";
- const state={employees};
- const {error}=await db.from("app_state").upsert({id:1,state});
+async function loadCloud(){
+ setStatus("🔄 Đang tải dữ liệu online...");
+ const {data,error}=await sb.from("app_state").select("state").eq("id",1).maybeSingle();
  if(error){
-  document.getElementById("sync").textContent="Lỗi lưu: "+error.message;
-  alert("Lỗi lưu dữ liệu: "+error.message);
+ setStatus("⚠️ Không tải được dữ liệu online: "+error.message);
+ return;
+ }
+ if(data&&data.state){
+ appData={...appData,...data.state};
+ backupLocal();
+ render();
+ setStatus("☁️ Dữ liệu đã đồng bộ online");
  }else{
-  document.getElementById("sync").textContent="☁️ Đã lưu online";
+ setStatus("☁️ Chưa có dữ liệu online");
  }
 }
 
-function showForm(){
- editing=null;
- clearForm();
- document.getElementById("form").classList.remove("hidden");
-}
-function hideForm(){
- document.getElementById("form").classList.add("hidden");
-}
-function clearForm(){
- ["code","name","phone","team","license","expiry"].forEach(x=>document.getElementById(x).value="");
- document.getElementById("job").value="Tài xế";
- document.getElementById("status").value="Đang làm";
+async function saveCloud(){
+ if(!currentUser||saving)return;
+ saving=true;
+ backupLocal();
+ setStatus("☁️ Đang lưu online...");
+ const {error}=await sb.from("app_state").upsert({
+ id:1,
+ state:appData,
+ updated_at:new Date().toISOString()
+ });
+ saving=false;
+ if(error){
+ setStatus("⚠️ Lưu online thất bại. Đã lưu dự phòng trên thiết bị: "+error.message);
+ }else{
+ setStatus("☁️ Đã đồng bộ online");
+ }
 }
 
-function saveEmployee(){
- const e={
-  code:document.getElementById("code").value.trim(),
-  name:document.getElementById("name").value.trim(),
-  phone:document.getElementById("phone").value.trim(),
-  team:document.getElementById("team").value.trim(),
-  job:document.getElementById("job").value,
-  license:document.getElementById("license").value.trim(),
-  expiry:document.getElementById("expiry").value,
-  status:document.getElementById("status").value
- };
- if(!e.name){alert("Vui lòng nhập họ tên");return}
- if(editing!==null) employees[editing]=e;
- else employees.push(e);
- hideForm();
+function listenCloud(){
+ if(realtime){sb.removeChannel(realtime)}
+ realtime=sb.channel("fleet-app-state")
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"app_state",filter:"id=eq.1"},payload=>{
+ if(payload.new&&payload.new.state&&currentUser){
+ appData={...appData,...payload.new.state};
+ backupLocal();
  render();
- cloudSave();
+ setStatus("☁️ Nhận cập nhật từ thiết bị khác");
+ }
+ })
+ .subscribe();
 }
 
-function editEmployee(i){
- editing=i;
- const e=employees[i];
- document.getElementById("code").value=e.code||"";
- document.getElementById("name").value=e.name||"";
- document.getElementById("phone").value=e.phone||"";
- document.getElementById("team").value=e.team||"";
- document.getElementById("job").value=e.job||"Tài xế";
- document.getElementById("license").value=e.license||"";
- document.getElementById("expiry").value=e.expiry||"";
- document.getElementById("status").value=e.status||"Đang làm";
- document.getElementById("form").classList.remove("hidden");
-}
-
-async function deleteEmployee(i){
- if(!confirm("Xóa nhân viên này?"))return;
- employees.splice(i,1);
- render();
- await cloudSave();
+function renderNav(){
+ const n=document.getElementById("nav");
+ n.innerHTML="";
+ sections.forEach(s=>{
+ let b=document.createElement("button");
+ b.textContent=s[1];
+ b.className=activeSection===s[0]?"active":"";
+ b.onclick=()=>{activeSection=s[0];renderNav();render()};
+ n.appendChild(b);
+ });
 }
 
 function render(){
- const q=document.getElementById("search").value.toLowerCase();
- const filtered=employees.filter(e=>
-  (e.name||"").toLowerCase().includes(q)||
-  (e.code||"").toLowerCase().includes(q)||
-  (e.phone||"").includes(q)
- );
- document.getElementById("total").textContent=employees.length;
- document.getElementById("active").textContent=
-  employees.filter(e=>e.status==="Đang làm").length;
- document.getElementById("list").innerHTML=filtered.map(e=>{
-  const i=employees.indexOf(e);
-  return `<div class="item">
-   <b>${esc(e.name)}</b>
-   <br><small>${esc(e.code)} | ${esc(e.job)}</small>
-   <br>📞 ${esc(e.phone)}
-   <br>🏢 ${esc(e.team)}
-   <br>🪪 ${esc(e.license)} ${e.expiry?"| Hết hạn: "+esc(e.expiry):""}
-   <br><small>${esc(e.status)}</small>
-   <div class="grid">
-   <button onclick="editEmployee(${i})">Sửa</button>
-   <button class="danger" onclick="deleteEmployee(${i})">Xóa</button>
-   </div>
-  </div>`;
- }).join("");
+ const c=document.getElementById("content");
+ if(activeSection==="home")return renderHome(c);
+ if(activeSection==="employees")return renderEmployees(c);
+ if(activeSection==="vehicles")return renderSimple(c,"vehicles","Xe");
+ if(activeSection==="machines")return renderSimple(c,"machines","Máy");
+ if(activeSection==="assignments")return renderSimple(c,"assignments","Phân công");
+ if(activeSection==="attendance")return renderSimple(c,"attendance","Chấm công");
+ if(activeSection==="fuel")return renderSimple(c,"fuel","Nhiên liệu");
+ if(activeSection==="maintenance")return renderSimple(c,"maintenance","Bảo trì");
+ if(activeSection==="reports")return renderReports(c);
 }
 
-function esc(v){
- return String(v||"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
+function renderHome(c){
+ c.innerHTML=`
+ <div class="card"><h3>Tổng quan đội xe & lái máy</h3>
+ <div class="row">
+ <div class="card"><div class="muted">Nhân viên</div><div class="stat">${appData.employees.length}</div></div>
+ <div class="card"><div class="muted">Xe</div><div class="stat">${appData.vehicles.length}</div></div>
+ <div class="card"><div class="muted">Máy</div><div class="stat">${appData.machines.length}</div></div>
+ </div>
+ </div>
+ <div class="card"><button onclick="activeSection='employees';renderNav();render()">👷 Quản lý nhân viên</button>
+ <button class="secondary" onclick="saveCloud()">☁️ Đồng bộ ngay</button></div>`;
 }
 
-db.auth.getSession().then(({data})=>{
- if(data.session)start(data.session.user);
+function renderEmployees(c){
+ c.innerHTML=`
+ <div class="card">
+ <h3>👷 Danh sách nhân viên</h3>
+ <input id="empSearch" placeholder="🔍 Tìm mã, tên, số điện thoại..." oninput="filterEmployees()">
+ <button onclick="openEmployee()">➕ Thêm nhân viên</button>
+ <div id="empTable" class="tablewrap"></div>
+ </div>`;
+ filterEmployees();
+}
+
+function filterEmployees(){
+ const q=(document.getElementById("empSearch")?.value||"").toLowerCase();
+ const list=appData.employees.filter(e=>
+ [e.code,e.name,e.phone,e.team,e.role].join(" ").toLowerCase().includes(q));
+ const t=document.getElementById("empTable");
+ if(!t)return;
+ if(!list.length){t.innerHTML="<p class='muted'>Chưa có nhân viên.</p>";return}
+ t.innerHTML=`<table><thead><tr><th>Mã</th><th>Họ tên</th><th>Điện thoại</th><th>Đội</th><th>Vị trí</th><th>Thao tác</th></tr></thead><tbody>
+ ${list.map(e=>`<tr>
+ <td>${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.phone)}</td>
+ <td>${esc(e.team)}</td><td>${esc(e.role)}</td>
+ <td><button class="small secondary" onclick="editEmployee('${e.id}')">Sửa</button>
+ <button class="small danger" onclick="deleteEmployee('${e.id}')">Xóa</button></td>
+ </tr>`).join("")}
+ </tbody></table>`;
+}
+
+function openEmployee(e=null){
+ const edit=!!e;
+ document.getElementById("modalbox").innerHTML=`
+ <h3>${edit?"Sửa nhân viên":"Thêm nhân viên"}</h3>
+ <input id="f_code" placeholder="Mã nhân viên" value="${esc(e?.code||"")}">
+ <input id="f_name" placeholder="Họ và tên" value="${esc(e?.name||"")}">
+ <input id="f_phone" placeholder="Số điện thoại" value="${esc(e?.phone||"")}">
+ <input id="f_team" placeholder="Đội / tổ" value="${esc(e?.team||"")}">
+ <select id="f_role">
+ <option ${e?.role==="Tài xế"?"selected":""}>Tài xế</option>
+ <option ${e?.role==="Lái máy"?"selected":""}>Lái máy</option>
+ <option ${e?.role==="Nhân viên"?"selected":""}>Nhân viên</option>
+ <option ${e?.role==="Chỉ huy"?"selected":""}>Chỉ huy</option>
+ <option ${e?.role==="Khác"?"selected":""}>Khác</option>
+ </select>
+ <input id="f_license" placeholder="Loại bằng lái" value="${esc(e?.license||"")}">
+ <label>Ngày hết hạn bằng lái</label>
+ <input id="f_expiry" type="date" value="${esc(e?.expiry||"")}">
+ <select id="f_status">
+ <option ${e?.status==="Đang làm"||!e?"selected":""}>Đang làm</option>
+ <option ${e?.status==="Nghỉ"?"selected":""}>Nghỉ</option>
+ </select>
+ <div class="row">
+ <button onclick="saveEmployee('${e?.id||""}')">💾 Lưu</button>
+ <button class="secondary" onclick="closeModal()">Hủy</button>
+ </div>`;
+ document.getElementById("modal").classList.remove("hidden");
+}
+
+function saveEmployee(id){
+ const name=document.getElementById("f_name").value.trim();
+ if(!name)return alert("Vui lòng nhập họ tên");
+ const obj={
+ id:id||crypto.randomUUID(),
+ code:document.getElementById("f_code").value.trim(),
+ name,
+ phone:document.getElementById("f_phone").value.trim(),
+ team:document.getElementById("f_team").value.trim(),
+ role:document.getElementById("f_role").value,
+ license:document.getElementById("f_license").value.trim(),
+ expiry:document.getElementById("f_expiry").value,
+ status:document.getElementById("f_status").value
+ };
+ if(id){
+ const i=appData.employees.findIndex(x=>x.id===id);
+ if(i>=0)appData.employees[i]=obj;
+ }else appData.employees.push(obj);
+ closeModal();
+ render();
+ saveCloud();
+}
+
+function editEmployee(id){
+ const e=appData.employees.find(x=>x.id===id);
+ if(e)openEmployee(e);
+}
+
+function deleteEmployee(id){
+ if(!confirm("Bạn có chắc muốn xóa nhân viên này?"))return;
+ appData.employees=appData.employees.filter(x=>x.id!==id);
+ render();
+ saveCloud();
+}
+
+function renderSimple(c,key,label){
+ c.innerHTML=`<div class="card"><h3>${label}</h3>
+ <p class="muted">Phần chức năng ${label.toLowerCase()} sẽ được hoàn thiện ở phiên bản tiếp theo.</p>
+ <p>Đang lưu chung trên hệ thống online.</p>
+ <button class="secondary" onclick="saveCloud()">☁️ Đồng bộ ngay</button></div>`;
+}
+
+function renderReports(c){
+ c.innerHTML=`<div class="card"><h3>📊 Báo cáo</h3>
+ <p>Tổng nhân viên: <strong>${appData.employees.length}</strong></p>
+ <p>Tổng xe: <strong>${appData.vehicles.length}</strong></p>
+ <p>Tổng máy: <strong>${appData.machines.length}</strong></p>
+ <button onclick="saveCloud()">☁️ Đồng bộ</button></div>`;
+}
+
+function closeModal(){document.getElementById("modal").classList.add("hidden")}
+function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+sb.auth.getSession().then(({data})=>{
+ if(data.session)startApp(data.session.user);
+ else{
+ document.getElementById("login").classList.remove("hidden");
+ setStatus("🔒 Vui lòng đăng nhập");
+ }
 });
 </script>
-<footer style="text-align:center;padding:20px;color:#777">
-© Ứng dụng đang được phát triển bởi Nguyễn Thành Đức<br>
-⚠ Bản Thử Nghiệm
-</footer>
 </body>
 </html>
